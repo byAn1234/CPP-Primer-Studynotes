@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C++ 调试当前文件 (MSVC)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${fileDirname}\\build\\${fileBasenameNoExtension}.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${fileDirname}",
+      "console": "integratedTerminal",
+      "environment": [],
+      "preLaunchTask": "C++: 仅编译当前文件"
+    }
+  ]
+}

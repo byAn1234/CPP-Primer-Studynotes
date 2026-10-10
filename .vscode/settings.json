@@ -1,0 +1,45 @@
+{
+  // ============================================================
+  //  中文乱码修复：让 VS Code 的终端一律使用 UTF-8
+  // ------------------------------------------------------------
+  //  原因：源文件是 UTF-8(BOM)、编译用 /utf-8，程序输出的就是 UTF-8 字节；
+  //        而 Windows 中文版控制台默认代码页是 936(GBK)，把 UTF-8 字节按 GBK
+  //        去解释，于是出现乱码（"输入" -> "杈撳叆"）。
+  //        这里让终端一启动就把代码页切成 65001(UTF-8)，两边就一致了。
+  //
+  //  覆盖三种情况：
+  //    1) 手动打开的终端        -> defaultProfile
+  //    2) 任务 (Ctrl+Shift+B)   -> automationProfile
+  //    3) 调试 (F5)             -> automationProfile
+  // ============================================================
+
+  // 定义一个"启动时就切到 UTF-8"的 PowerShell 终端
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (UTF-8)": {
+      "source": "PowerShell",
+      "icon": "terminal-powershell",
+      "args": [
+        "-NoLogo",
+        "-NoExit",
+        "-Command",
+        "chcp 65001 | Out-Null; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8"
+      ]
+    }
+  },
+
+  // 手动打开终端（Ctrl + `）时用上面这个 profile
+  "terminal.integrated.defaultProfile.windows": "PowerShell (UTF-8)",
+
+  // 任务 / 调试 自动创建的终端也用 UTF-8
+  // 注意：automationProfile 只能写成完整对象，不能只写 profile 名字。
+  //      里面的 powershell.exe 路径是写死的，换机器（系统盘不是 C:）时需要改。
+  "terminal.integrated.automationProfile.windows": {
+    "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "args": [
+      "-NoLogo",
+      "-NoExit",
+      "-Command",
+      "chcp 65001 | Out-Null; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8"
+    ]
+  }
+}
