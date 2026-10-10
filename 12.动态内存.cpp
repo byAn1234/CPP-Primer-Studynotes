@@ -3,7 +3,7 @@
 #include<vector>
 #include<memory>
 using namespace std;
-int main()
+int main12()
 {   
 
     //new在动态内存中分配空间,并返回一个指向该空间的指针
@@ -12,18 +12,18 @@ int main()
     //标准库还定义了名为weak_ptr的伴随类,它是弱引用指向shared_ptr所指向的对象
     //三种类型都定义在memory头文件中,并且都在std命名空间中
 
-    //类似vector 指针指针也是模版,因此要提供指针指向的类型
+    //类似vector 智能指针也是模板,因此要提供指针指向的类型
     //shared_ptr和unique_ptr都支持的操作
     //p作为一个条件判断,若p指向一个对象,则条件为真
-    //*解引用  ->等价(*p).mem  p.get()返回p中保存的指针,如果智能指针释放了对象,返回的指针所指对象也就消失了
+    //*解引用  ->等价(*p).mem  get() 返回裸指针；对象释放后该指针悬空，不能再使用。
     //swap(p,q) p.swap(q) 交换p,q中的指针 
 
     //shared_ptr独有的操作
     //make_shared<T>(args)  返回一个shared_ptr,指向一个动态分配的T对象,并使用args初始化该对象
-    //shared_ptr<T> p(q)  p是q的拷贝;此操作会递增q中的计数器,q中的指针必须能转换成T*
-    //p = q    p和q都是shared_ptr,所保存的指针必须能互相交换,此操作会递减p的引用计数器,递增q的引用计数器;若p的引用计数器为0,则释放p所指向的对象
+    //shared_ptr<T> p(q)  p是q的拷贝;此操作会递增 q 所指向对象的引用计数。q中的指针必须能转换成T*
+    //p = q    p = q 要求 q 保存的指针能转换成 p 的元素类型,此操作会递减p的引用计数器,递增q的引用计数器;若p的引用计数器为0,则释放p所指向的对象
     //p.unique()  若p.use_count() == 1,则返回true,否则返回false
-    //p.use_count()  返回与p共享对象的智能指针数量;可能很忙,主要用于调试
+    //p.use_count()  返回与p共享对象的智能指针数量;可能很慢,主要用于调试
 
     shared_ptr<int> p1 = make_shared<int>(42);//指向一个值为42的int的shared_ptr
     shared_ptr<string> p2 = make_shared<string>(10, '9');//指向一个值为"9999999999"的string的shared_ptr
@@ -45,11 +45,11 @@ int main()
     vector<int> *pv1 = new vector<int>{0,1,2,3,4,5};//动态分配一个vector对象,并用列表初始化它
     int *pi2 =new (nothrow)int(0);//加一个nothrow参数,如果分配失败,返回一个空指针而不是抛出异常
 
-    //内置指针(非智能指针)管理的动态对象,在被显示地释放之前,会一直存在
+    //内置指针(非智能指针)管理的动态对象,在被显式地释放之前,会一直存在
     //传递给delete的指针必须指向一个动态分配的对象或者是一个空指针
     //释放一个非new分配的内存,或者将相同的指针值释放多次,都是未定义行为
     delete ps1;//释放ps1所指向的string对象
-    delete pi1;//释放pi1所指向的int对象,const动态对象修改,但是可以释放对象
+    delete pi1;//释放pi1所指向的int对象,const动态对象不能修改,但可以 delete 释放
     delete pv1;//释放pv1所指向的vector对象
     delete pi2;//释放pi2所指向的int对象
 
@@ -73,7 +73,7 @@ int main()
     //unique_ptr"拥有"它指向的对象,某个时刻只能有一个unique_ptr指向一个给定的对象,当unique_ptr被销毁时,它指向的对象也会被销毁
     //因此unique_ptr不支持普通的拷贝和赋值操作
     //但赋值和拷贝一个将要被销毁的unique_ptr是允许的
-    //unique_ptr没有类似make_shared的函数,可以用直接初始化的方式创建unique_ptr
+    //unique_ptr没有类似make_shared的函数,(C++14 起有 std::make_unique)可以用直接初始化的方式创建unique_ptr
     unique_ptr<int> p7(new int(42));//p7指向一个动态分配的int对象,值为42
 
     //unique_ptr独特的操作
@@ -90,7 +90,7 @@ int main()
     //weak_ptr的操作
     //w.reset();
     //w.use_count(); 与w共享对象的shared_ptr的数量
-    //w.expired(); 若w.use_count();的数量为0,返回true,否则返回false
+    //w.expired(); 在 w.use_count() == 0 时返回 true，否则返回 false。
     //w.lock(); 若w.expired为true,返回一个空shared_ptr;否则返回一个指向w对象的shared_ptr
 
     
@@ -116,10 +116,29 @@ int main()
     //allocator类定义在<memory>头文件里
     //它帮助我们将内存分配和对象构造分离开来
     allocator<string> alloc1;//可以分配string的allocator对象
-    
+    auto const p9 =alloc1.allocate(10);//分配10个未初始化的string
 
+    //.allocate(n) 分配一段原始的,未构造的内存,保存n个类型为T的对象
+    //.deallocate(p,n) 释放从指针p中地址开始的内存,这个内存保存了n个类型为T的对象 p必须是allocate返回的指针
+    //.construct(p,args) p必须是一个类型为T*的指针,指向一个原始内存,arg被传递给类型为T的构造函数,用来在p指向的内存中构造一个对象
+    //.destroy(p) p为T*类型的指针,此算法对p指向的对象执行析构函数
 
+    //C++20中std::allocator的construct和destroy都被移除,可用 allocator_traits
+    //allocator分配未构造的内存
+    //所以必须用construct构造对象
+    //auto q2 =p9;//q2指向最后构造的元素之后的位置
+    //alloc1.construct(q2++);//*q2为空字符串
+    //alloc1.construct(q2++,10,'c');//*q2为cccccccccc
+    //alloc1.construct(q2++,"hi");//*q2为hi
 
+    //用完对象后必须对每一个构造的元素调用destroy销毁它们
+    //while(q2!=p9) alloc1.destroy(--q2);
+
+    //元素被销毁后,可以归还这部分内存
+    alloc1.deallocate(p9,10);
+
+    //allocator的伴随算法 《C++ Primer》P429
+    //uninitialized_copy(b,e,b2);    uninitialized_fill(b,e,t)
 
 
 
