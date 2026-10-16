@@ -51,7 +51,9 @@
                 "/EHsc",
                 "/nologo",
                 "/utf-8",
-                "/Fe${fileDirname}\\${fileBasenameNoExtension}.exe",
+                "/Fo${workspaceFolder}\\build\\",
+                "/Fd${workspaceFolder}\\build\\vc140.pdb",
+                "/Fe${workspaceFolder}\\build\\${fileBasenameNoExtension}.exe",
                 "${file}"
             ],
             "options": {
@@ -75,7 +77,7 @@
                 "-g",
                 "${file}",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+                "${workspaceFolder}\\build\\${fileBasenameNoExtension}.exe"
             ],
             "options": {
                 "cwd": "${fileDirname}"
