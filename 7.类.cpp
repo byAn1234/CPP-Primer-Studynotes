@@ -119,10 +119,11 @@ class Sales_data
 	friend bool compareIsbn(const Sales_data& lhs, const Sales_data& rhs);
 	friend size_t hasher(const Sales_data& s);
 	friend bool eqOp(const Sales_data& lhs, const Sales_data& rhs);
-
+	friend void read(std::istream& is, Sales_data& item);
+	friend ostream &operator<<(ostream &os, const Sales_data &item);
+	friend istream &operator>>(istream &is, Sales_data &item);
 private:
 	int isbn = 0;
-	friend void read(std::istream& is, Sales_data& item);
 	std::string bookNo;
 	unsigned units_sold = 0;
 	double revenue = 0.0;
