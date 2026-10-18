@@ -7,11 +7,11 @@ using namespace std;
 //当一个重载的运算符是成员函数时, 它的第一个运算对象绑定在隐式的this上
 //我们可以重载大部分的运算符 《C++ Primer》P491
 //只能重载已有的操作符,
-//对于一个重载的运算符, 其优先率和结合率与对应的内置类型类似
+//对于一个重载的运算符, 其优先级和结合性与对应的内置类型类似
 //也可以像普通的函数(或成员函数)那样调用成员运算符函数 operator+(num1,num2); data1.operator+=(data2);
 
 //因为使用重载的运算符本质上是函数调用
-//所以&& || , &等等符号的运算对象求值顺序/短路求值的规则都不能被保留
+//所以&& || , 等等符号的运算对象求值顺序/短路求值的规则都不能被保留
 //故不建议重载这些符号
 
 //关于将运算符定义成成员函数还是非成员函数的准则
@@ -34,7 +34,7 @@ ostream &operator<<(ostream &os, const Sales_data &item)
 }
 //与iostream标准库兼容的输入输出运算符必须是普通的非成员函数
 //如果是类的成员函数, 会有以下的情况:
-// Sale_datas data;
+// Sale_data data;
 // data << cout; 
 
 
@@ -68,7 +68,7 @@ istream &operator>>(istream &is, Sales_data &item)
 //后置版本应该返回一个值
 
 //箭头运算符->的重载是非常特别的重载
-//重载的箭头运算符必须返回类的指针或者自定义了箭头运算符的某个类的对象
+//重载的箭头运算符operator-> 应返回指针，或返回一个也重载了 operator-> 的类类型对象
 //重载->不是把箭头当成普通二元运算符
 //而是让编译器先调用你写的 operator->()
 //拿到一个指针（或另一个带 operator-> 的对象）
@@ -84,8 +84,8 @@ istream &operator>>(istream &is, Sales_data &item)
 //plus< >  negate< >  modulus< >  equal_to< >等等 《C++ Primer》P510
 //可以用标准库对象实现对比指针里的内容
 //vector<string *> nameTable;
-//sort(naTable.begin(),nameTable.end(),
-//    [](string *a, string *b){return a < b;});
+//sort(nameTable.begin(),nameTable.end(),
+//    [](string *a, string *b){return *a < *b;});
 //
 //等价于: sort(naTable.begin(),nameTable.end(), less<string*>())
 //标准库规定指针的less是定义良好的
@@ -103,8 +103,9 @@ struct divide{
 //int(int,int)  接受两个int, 返回一个int
 //可以定义一个函数表来存储指向这些可调用对象的指针
 //map<string, int(*)(int, int)> binops;
-//binops.insert({"+", add});  //正确
-//binops.insert({"%", mod});  //错误, mod不是函数指针
+//binops.insert({"+", add});    //正确
+//binops.insert({"%", mod});    //错误,lambda的类型不是函数指针，
+                                //但在需要函数指针的上下文中可转换, 有捕获时不能转换
 
 //为了解决以上问题, C++标准库定义了function类型(在头文件<functional>里)
 //如果出现重载函数导致无法直接将函数名字存入function
@@ -112,21 +113,21 @@ struct divide{
 // int(*fp)(int,int) = add;
 //binops.insert({"+", fp});
 
-int main()
+int main14()
 {
     //当把运算符定义成成员函数时,左侧运算对象必须是运算符所属的一个对象
     string s1 = "world";
     string s2 = s1 + "!";//正确, 可以把const char* 加到一个string
     string s3 = "hi" + s1;//如果+是string的成员, 则产生错误
     //如果+是string成员 上一行等价于 "hi".operator+(s1);
-    //如果+是普通的非成员函数 则等价于 operator+("hi",s);
+    //如果+是普通的非成员函数 则等价于 operator+("hi",s1);
 
     function<int(int,int)> f1 = add;
     cout<<f1(4,2)<<endl; //打印6
     function<int(int,int)> f2 = [](int i, int j){return i*j;};
-    cout<<f1(4,2)<<endl; //打印8
+    cout<<f2(4,2)<<endl; //打印8
     function<int(int,int)> f3 = divide();
-    cout<<f1(4,2)<<endl; //打印2
+    cout<<f3(4,2)<<endl; //打印2
 
     //利用function重新定义map
     //定义函数表
@@ -167,7 +168,7 @@ public:
     //显式的类型转换函数explicit   C++11
     explicit operator double() const {return static_cast<double>(val);}
     // SmallInt si = 3; 
-    // static_cast<double>(si) + 3.0;  //显示地请求类型转换
+    // static_cast<double>(si) + 3.0;  //显式地请求类型转换
 
 private:
     std::size_t val;
@@ -176,4 +177,3 @@ private:
 
 //应该避免过度使用类型转换函数
 //避免有二义性的类型转换
-
